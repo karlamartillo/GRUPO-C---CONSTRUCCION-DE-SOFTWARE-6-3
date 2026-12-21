@@ -1,0 +1,268 @@
+<div class="contenedor">
+
+  <header class="encabezado">
+    <div>
+      <h1>SGCM</h1>
+      <p>Sistema de Gestión de Citas Médicas</p>
+    </div>
+    <span class="usuario">Administrador</span>
+  </header>
+
+  <main class="contenido">
+
+    <section class="bienvenida">
+      <div>
+        <h2>Gestión de médicos y especialidades</h2>
+        <p>Administra la información médica del sistema.</p>
+      </div>
+    </section>
+
+    <nav class="pestanas">
+      <button [class.activa]="pestana() === 'medicos'" (click)="cambiarPestana('medicos')">
+        Médicos
+      </button>
+
+      <button [class.activa]="pestana() === 'especialidades'" (click)="cambiarPestana('especialidades')">
+        Especialidades
+      </button>
+
+      <button [class.activa]="pestana() === 'asignaciones'" (click)="cambiarPestana('asignaciones')">
+        Asignaciones
+      </button>
+    </nav>
+
+    @if (pestana() === 'medicos') {
+    <section class="panel">
+
+      <div class="panel-titulo">
+        <div>
+          <h3>Médicos registrados</h3>
+          <p>Consulta y administra los médicos.</p>
+        </div>
+        <button class="boton-principal" (click)="nuevoMedico()">
+          + Registrar médico
+        </button>
+      </div>
+
+      @if (mostrarFormularioMedico) {
+      <div class="formulario">
+        <h3>{{ medicoEditando !== null ? 'Editar médico' : 'Nuevo médico' }}</h3>
+
+        <div class="campos">
+          <label>Cédula
+            <input [(ngModel)]="cedula" placeholder="Número de cédula">
+          </label>
+
+          <label>Nombres
+            <input [(ngModel)]="nombres" placeholder="Nombres">
+          </label>
+
+          <label>Apellidos
+            <input [(ngModel)]="apellidos" placeholder="Apellidos">
+          </label>
+
+          <label>Teléfono
+            <input [(ngModel)]="telefono" placeholder="Teléfono">
+          </label>
+
+          <label>Usuario médico
+            <select [(ngModel)]="idUsuario">
+              <option [ngValue]="1">medico.prueba@sgcm.com</option>
+              <option [ngValue]="2">medico.prueba2@sgcm.com</option>
+            </select>
+          </label>
+
+          <label>Consultorio
+            <select [(ngModel)]="idConsultorio">
+              <option [ngValue]="1">CONS-001 - Planta baja</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="acciones-formulario">
+          <button class="boton-principal" (click)="guardarMedico()">Guardar</button>
+          <button class="boton-secundario" (click)="cancelarMedico()">Cancelar</button>
+        </div>
+      </div>
+      }
+
+      <div class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>Cédula</th>
+              <th>Médico</th>
+              <th>Teléfono</th>
+              <th>Consultorio</th>
+              <th>Especialidades</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (medico of medicos(); track medico.id) {
+            <tr>
+              <td>{{ medico.cedula }}</td>
+              <td>{{ medico.nombres }} {{ medico.apellidos }}</td>
+              <td>{{ medico.telefono }}</td>
+              <td>{{ medico.consultorio || 'Sin asignar' }}</td>
+              <td>{{ especialidadesDeMedico(medico.id).length }}</td>
+              <td class="acciones">
+                <button class="boton-editar" (click)="editarMedico(medico)">Editar</button>
+                <button class="boton-eliminar" (click)="eliminarMedico(medico.id)">Eliminar</button>
+              </td>
+            </tr>
+            } @empty {
+            <tr>
+              <td colspan="6" class="vacio">No hay médicos registrados.</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+    }
+
+    @if (pestana() === 'especialidades') {
+    <section class="panel">
+
+      <div class="panel-titulo">
+        <div>
+          <h3>Especialidades médicas</h3>
+          <p>Administra las especialidades disponibles.</p>
+        </div>
+        <button class="boton-principal" (click)="nuevaEspecialidad()">
+          + Nueva especialidad
+        </button>
+      </div>
+
+      @if (mostrarFormularioEspecialidad) {
+      <div class="formulario">
+        <h3>{{ especialidadEditando !== null ? 'Editar especialidad' : 'Nueva especialidad' }}</h3>
+
+        <div class="campos">
+          <label>Nombre
+            <input [(ngModel)]="nombreEspecialidad" placeholder="Nombre de especialidad">
+          </label>
+
+          <label>Descripción
+            <input [(ngModel)]="descripcionEspecialidad" placeholder="Descripción">
+          </label>
+        </div>
+
+        <div class="acciones-formulario">
+          <button class="boton-principal" (click)="guardarEspecialidad()">Guardar</button>
+          <button class="boton-secundario" (click)="cancelarEspecialidad()">Cancelar</button>
+        </div>
+      </div>
+      }
+
+      <div class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>Especialidad</th>
+              <th>Descripción</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (especialidad of especialidades(); track especialidad.id) {
+            <tr>
+              <td>{{ especialidad.nombre }}</td>
+              <td>{{ especialidad.descripcion }}</td>
+              <td class="acciones">
+                <button class="boton-editar" (click)="editarEspecialidad(especialidad)">Editar</button>
+                <button class="boton-eliminar" (click)="eliminarEspecialidad(especialidad.id)">Eliminar</button>
+              </td>
+            </tr>
+            } @empty {
+            <tr>
+              <td colspan="3" class="vacio">No hay especialidades registradas.</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+    }
+
+    @if (pestana() === 'asignaciones') {
+    <section class="panel">
+
+      <div class="panel-titulo">
+        <div>
+          <h3>Asignación de especialidades</h3>
+          <p>Relaciona médicos con una o varias especialidades.</p>
+        </div>
+      </div>
+
+      <div class="formulario">
+        <h3>Nueva asignación</h3>
+
+        <div class="campos">
+          <label>Seleccionar médico
+            <select [(ngModel)]="medicoSeleccionado">
+              @for (medico of medicos(); track medico.id) {
+              <option [ngValue]="medico.id">
+                {{ medico.nombres }} {{ medico.apellidos }}
+              </option>
+              }
+            </select>
+          </label>
+
+          <label>Seleccionar especialidad
+            <select [(ngModel)]="especialidadSeleccionada">
+              @for (especialidad of especialidades(); track especialidad.id) {
+              <option [ngValue]="especialidad.id">{{ especialidad.nombre }}</option>
+              }
+            </select>
+          </label>
+        </div>
+
+        <div class="acciones-formulario">
+          <button class="boton-principal" (click)="asignarEspecialidad()"
+            [disabled]="medicos().length === 0 || especialidades().length === 0">
+            Asignar especialidad
+          </button>
+        </div>
+      </div>
+
+      <h3 class="subtitulo">Especialidades asignadas</h3>
+
+      <div class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>Médico</th>
+              <th>Especialidad</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (asignacion of asignaciones(); track asignacion.id_medico + '-' + asignacion.id_especialidad) {
+            <tr>
+              <td>{{ nombreMedico(asignacion.id_medico) }}</td>
+              <td>{{ nombreEspecialidadAsignada(asignacion.id_especialidad) }}</td>
+              <td>
+                <button class="boton-eliminar"
+                  (click)="quitarAsignacion(asignacion.id_medico, asignacion.id_especialidad)">
+                  Retirar
+                </button>
+              </td>
+            </tr>
+            } @empty {
+            <tr>
+              <td colspan="3" class="vacio">No hay asignaciones registradas.</td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+    }
+
+  </main>
+</div>
